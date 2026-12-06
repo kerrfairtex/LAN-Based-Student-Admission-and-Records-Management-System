@@ -90,8 +90,7 @@ Core modules:
 **Currently broken workflows** (see the sections flagged KNOWN BROKEN):
 
 > Public inquiry submission · Section assignment · Transfer creation and
-> status updates · Add School Year · Add Section · Restore execution ·
-> Report printing
+> status updates · Add School Year · Add Section · Report printing
 
 ---
 
@@ -125,7 +124,7 @@ Registrar capabilities, with current status:
 | Switch active school year | VERIFIED WORKING |
 | Create / enable / disable users; clear login throttle | IMPLEMENTED / CODE-VERIFIED |
 | Export database backup | VERIFIED WORKING |
-| Restore database | KNOWN BROKEN — data-destroying; see 21 |
+| Restore database | VERIFIED WORKING on a test copy; see 21.2 |
 | LIS export / template / import | VERIFIED WORKING |
 | View audit log | VERIFIED WORKING |
 | Change password | VERIFIED WORKING |
@@ -769,59 +768,54 @@ Registrar only: **Administration → Backup** and **Restore**.
 
 ### 21.1 Create backup — VERIFIED WORKING
 
-**Backup → Export Database** writes a logical dump
-(`TRUNCATE` + `INSERT` statements, no DDL) to backup storage and
-flashes **"Database backup created:
-trac_jhs_backup_YYYY-MM-DD_HHMMSS.sql"**. The action is audit-logged.
-Backup storage is Supabase Storage on the live service and the local
-`uploads/backups/` folder on a LAN/dev install.
+**Backup → Export Database** saves a copy of all records (not the table
+layout, which is part of the software) and flashes **"Database backup
+created: trac_jhs_backup_YYYY-MM-DD_HHMMSS.sql"**. The action is
+audit-logged. Backups are kept in Supabase Storage on the live service
+and in the local `uploads/backups/` folder on a LAN/dev install.
 
-Note: the button saves the file **server-side**; it does not start a
-browser download. Each backup in the **Available Backups** list has a
-**Download** button that saves the `.sql` file to your computer
-(verified on a local install). The **Size** column currently shows
-0.00 KB for every file; the downloaded file is complete. Download on the
-live service has not been re-verified since the move to Supabase
-Storage.
+The button saves the file **on the server**; it does not start a browser
+download. Each backup in the **Available Backups** list shows when it
+was created and its size, and has a **Download** button that saves the
+`.sql` file to your computer. Download a copy regularly and keep it on a
+separate device.
 
-### 21.2 Restore — KNOWN BROKEN (data-destroying)
+Login sessions are not included in backups.
 
-**Restore** lists available backups with size and modified time
-(verified — listing works), and each row has a **Restore** button behind
-a confirmation dialog.
+### 21.2 Restore — VERIFIED WORKING (test copy, 2026-12-06)
 
-**Do not use Restore in its current state.**
+**Restore** lists the backups with their creation time and size. Each
+backup that can be restored has a **Restore** button behind a
+confirmation dialog.
 
-Current behavior (re-checked 2026-12-06): pressing **Restore** shows
-**"Backup file does not exist."** and changes nothing, because the page
-looks for backups in a different place from where they are saved.
+What a restore does:
 
-The underlying defect is still present. When the restore does run on a
-backup file, it **destroys the current data and fails to restore the
-backup**, leaving the database truncated (reproduced again on
-2026-12-06 on a test copy: every student, enrollment and academic
-record was removed):
+1. **Checks the file first.** It is refused, and nothing changes, if it
+   is not a backup, belongs to a different database, has been modified,
+   or was made by an older version of the system (those rows show
+   **"Older format — download only"**; the file is still a complete copy
+   of the data, but only a technical maintainer can restore it).
+2. **Saves the current data** as a new backup (a "safety backup"). If
+   that fails, the restore is cancelled.
+3. **Replaces all records** (learners, admissions, enrollments, grades,
+   users, settings, audit log) with the backup's, in one step. If
+   anything goes wrong, **everything is rolled back** and the message
+   says no data was changed.
+4. Shows **"Database restored from … The data from just before the
+   restore was saved as …"** and records the restore in the audit log.
 
-- What the user sees: flash **"Restore failed: There is no active
-  transaction."**
-- What actually happens: the dump's own `BEGIN`/`COMMIT` conflicts with
-  the handler's outer transaction; the rollback path fails; tables are
-  left `TRUNCATE`d with only partial data.
-- Underlying defect (reproduced independently of the app): backup dumps
-  write tables in **alphabetical order**, so child tables (e.g.
-  `academic_records`, which references `students`) are emptied and
-  re-inserted **before** their parent tables are repopulated, causing
-  foreign-key violations.
+**To undo a restore**, restore the safety backup named in that message.
 
-**Impact:** a confirmed restore wipes students, admissions, enrollments,
-academic records, and audit logs, then reports failure. Recovery is only
-possible by re-importing `schema.sql` and re-entering data (or applying
-a corrected dump manually via `psql` with `search_path` set).
+Records created after the backup are removed by the restore. If your
+own account is not in the backup, you are signed out afterwards.
 
-**Requires a software fix** in both the dump ordering (dependency-safe
-order or per-table commits) and the restore handler's transaction
-handling. Until fixed, treat backups as export-only archives and
-restore by manual `psql` execution by a technical maintainer.
+Verified on a test copy of the database: a full backup → change →
+restore cycle returned every table to exactly its backed-up contents
+(including names with apostrophes, accents and line breaks, and blank
+vs. empty fields); new records created after a restore got fresh ids;
+undo via the safety backup worked; damaged, foreign, modified and
+old-format files were refused or rolled back with no data change.
+Not yet exercised on the live service.
 
 ---
 
@@ -1067,9 +1061,10 @@ Audit.
 
 ### Journey 11 — Backup & Restore (additional)
 Create backup → verify file → list on Restore page → execute restore.
-**Result:** backup created and listed; **restore failed with "There is
-no active transaction" and left the database truncated.**
-**Status: backup VERIFIED; restore KNOWN BROKEN (21.2).**
+**Result (re-tested 2026-12-06 on a test copy):** backup created and
+listed; restore returned every table to its backed-up contents, saved a
+safety backup first, and could be undone by restoring that file.
+**Status: backup VERIFIED; restore VERIFIED on a test copy (21.2).**
 
 ---
 
@@ -1113,10 +1108,10 @@ no active transaction" and left the database truncated.**
 | Audit log | reg | VERIFIED WORKING | entries for all actions | filters untested |
 | Notifications (desktop) | all | VERIFIED WORKING | bell + links | — |
 | Notifications (touch) | all | NOT VERIFIED | inconsistent under emulation | possible tap issue |
-| Backup create | reg | VERIFIED WORKING | file on disk + flash | server-side only |
-| Backup download | reg | VERIFIED WORKING (local) | file downloads | live not re-verified; size column shows 0.00 KB |
-| Restore listing | reg | VERIFIED WORKING | files listed | — |
-| Restore execution | reg | KNOWN BROKEN | failed + data loss, reproduced | do not use |
+| Backup create | reg | VERIFIED WORKING | file saved + flash | server-side only |
+| Backup download | reg | VERIFIED WORKING (local) | file downloads | live not re-verified |
+| Restore listing | reg | VERIFIED WORKING | files, time, size listed | old-format files download only |
+| Restore execution | reg | VERIFIED WORKING (test copy) | exact round trip, rollback, undo | live not yet exercised |
 | Password change | all | VERIFIED WORKING | validation verified | success path code-verified |
 | Encoder restrictions | enc | VERIFIED WORKING | 6 admin URLs blocked | — |
 | Mobile layout | all | VERIFIED WORKING | 390 px emulation | notification tap |
@@ -1134,8 +1129,10 @@ no active transaction" and left the database truncated.**
 | "Current password is incorrect." | Wrong current password on change-password form | Re-enter the current password |
 | Database Unavailable page (503) | PostgreSQL not running | Restart with `bash tools/dev-up.sh`; check `.pglogs/` |
 | Empty student list | No students yet, or filters active | Clear filters; the empty state says whether data exists |
-| Backup not in Restore list | File not in server `backups/` dir | Check the directory on the server; listing itself works |
-| Restore says "There is no active transaction" | Known restore defect | **Stop. Do not retry.** Restore truncates data. See 21.2 — recovery requires schema re-import |
+| Backup shows "Older format — download only" | Made before the 2026-12 backup fix | Download it to keep it; a technical maintainer can restore it by hand |
+| "Restore refused: …" | File is not a backup, is for another database, or was modified | Nothing was changed; pick another backup |
+| "Restore … failed and was rolled back" | Backup damaged or from a different version | Nothing was changed; details are in the server log |
+| Need to undo a restore | — | Restore the safety backup named in the success message |
 | Report prints with dark sidebar | Known print defect | Do not browser-print official reports yet; see 15.3 |
 | LIS import "0 created, N updated" | Expected when re-importing known students | Not an error — imports update by LRN/Student ID |
 | LIS import errors listed | Malformed rows (bad LRN, missing fields) | Fix rows in the CSV per the on-screen error list; re-import |
@@ -1169,9 +1166,6 @@ no user workaround exists):**
 4. **Add school year** — rejected (17.2).
 5. **Add section** — rejected (17.3).
 6. **Print output** — reports print with the application shell (15.3).
-7. **Restore execution** — fails and leaves the database truncated;
-   backup→restore cycle must not be used (21.2).
-8. **Backup download on live** — 404 observed on Render (21.1).
 
 **Cosmetic/UX defects (functional but degraded):** invisible status
 badges (13.1), silent academic-form validation (10), year-switcher
