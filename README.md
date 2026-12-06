@@ -91,6 +91,19 @@ different branch), port-forward port 8000 on your router to the host.
 Run behind a reverse proxy (nginx, Caddy) with Let's Encrypt if you need
 HTTPS from the public internet.
 
+### LAN-only mode
+
+**System Settings → Network Access** has an ON/OFF switch. When it is
+ON, every page (the public website included) opens only for devices on
+a private network (10.x, 172.16–31.x, 192.168.x, loopback, or the IPv6
+equivalents); everyone else gets a "school network only" page. It can
+only be turned ON from a device that is itself on the LAN, so the
+registrar cannot lock themselves out. `/healthcheck.php` stays open.
+
+If you get locked out anyway (e.g. the server moved behind a proxy),
+set the env var `LAN_ONLY_FORCE_OFF=1` and restart, or run
+`UPDATE trac_jhs_sarms.app_settings SET setting_value = '0' WHERE setting_key = 'lan_only_mode';`
+
 ---
 
 ## Live deployment
