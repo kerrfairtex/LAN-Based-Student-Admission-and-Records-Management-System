@@ -755,3 +755,38 @@
     .print-report table { page-break-inside: avoid; }
     .page-break { page-break-before: always; }
 }
+
+/* ------------------------------------------------------------------
+   Guided tours (assets/js/tour.js)
+   ------------------------------------------------------------------ */
+.tour-target {
+    outline: 3px solid var(--brand-gold-bright);
+    outline-offset: 4px;
+    border-radius: 8px;
+    box-shadow: 0 0 0 9px rgba(227, 190, 82, 0.18);
+    transition: outline-color .2s ease, box-shadow .2s ease;
+}
+.tour-box {
+    position: absolute;
+    z-index: 1070;
+    width: min(340px, calc(100vw - 24px));
+    padding: 1rem 1rem .85rem;
+    background: var(--green-950);
+    color: var(--cream);
+    border: 1px solid var(--brand-gold);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+    font-family: var(--font-ui);
+}
+.tour-count { margin: 0 0 .15rem; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--brand-gold-bright); }
+.tour-title { margin: 0 0 .4rem; font-family: var(--font-display); font-size: 1.1rem; color: var(--cream); padding-right: 1.5rem; }
+.tour-text { margin: 0 0 .85rem; font-size: .9rem; line-height: 1.5; color: rgba(245, 238, 220, .88); }
+.tour-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+.tour-close {
+    position: absolute; top: .35rem; right: .5rem;
+    background: none; border: 0; color: var(--cream); opacity: .75;
+    font-size: 1.4rem; line-height: 1; padding: .25rem .4rem; cursor: pointer;
+}
+.tour-close:hover, .tour-close:focus-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tour-target { transition: none; } }
+@media print { .tour-box { display: none !important; } .tour-target { outline: none; box-shadow: none; } }
