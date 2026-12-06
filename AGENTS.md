@@ -141,9 +141,12 @@ edit `DB_PORT` in `tools/dev-up.php` to e.g. 5434.
   (scandir on `/backups/` returns permission denied). Local dev with
   `php -S` does NOT enforce `.htaccess`, so the equivalent local path
   may also leak. Fix in `config/app.php` defensively.
-- `modules/admin/download_backup.php` returns 404 on live even though
-  the file is committed. Deployed-commit vs. repo-commit drift;
-  investigate Render's last build log before pushing a fix.
+- ~~`modules/admin/download_backup.php` returns 404 on live~~ —
+  resolved: on 2026-12-06 it answered 302 (redirect to sign-in) on live,
+  so the file is deployed. The signed-in download itself is not yet
+  re-verified on live.
+- Keep internal issue notes out of `docs/USER_GUIDE.md`: it is rendered
+  publicly at `/user-guidelines`.
 
 ## Lint / test
 
