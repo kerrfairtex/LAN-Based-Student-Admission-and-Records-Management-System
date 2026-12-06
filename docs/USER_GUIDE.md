@@ -707,6 +707,21 @@ the same session-token-expired redirect. **Requires a software fix.**
 Until fixed, new sections can only be created by direct database
 insertion (technical maintainer task).
 
+### 17.4 Network Access (LAN-only mode)
+
+- **Who:** registrar. **Navigation:** **Settings → Network Access**.
+- **Quick help:** press **Take the tour** on the card for a five-step
+  walkthrough (Next / Back, or the arrow keys; Esc closes).
+- **ON:** only phones and computers connected to the school's local
+  network (Wi-Fi or LAN cable) can open the system, including the public
+  website. Everyone else sees "Available on the school network only".
+- **OFF:** anyone who can reach the server can open it.
+- The card shows the address the server sees for you. The switch can
+  only be turned ON from a device on the school network, so you cannot
+  lock yourself out. On the internet-hosted site it stays greyed out.
+- Press **Save**; the change applies immediately and is recorded in the
+  audit log. Turning it OFF always works from any device.
+
 ---
 
 ## 18. User Management

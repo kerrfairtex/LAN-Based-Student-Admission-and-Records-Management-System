@@ -455,9 +455,26 @@ render_header('System Settings', 'settings');
         </div>
     </div>
     <div class="col-lg-6">
-        <div class="panel-card glass-panel" id="network-access">
-            <h3>Network Access</h3>
-            <p class="text-muted small">When LAN-only mode is on, the whole system, including the public website, opens only on
+        <?php
+        $yourIp = client_ip() ?? 'unknown';
+        $tourAddress = $fromLan
+            ? "The server sees this device at {$yourIp}. That is a school-network address, so you can change LAN-only mode from here."
+            : "The server sees this device at {$yourIp}. That is an internet address, not the school network, so you cannot turn LAN-only mode on from here: it would lock you out. Use a computer on the school LAN.";
+        $tourSwitch = 'ON: only devices on the school network can open the system, including the public website; everyone else sees "Available on the school network only". '
+            . 'OFF: anyone who can reach the server can open it. It is ' . ($lanOnlyOn ? 'ON' : 'OFF') . ' now.'
+            . (!$lanOnlyOn && !$fromLan ? ' The switch is greyed out because you are not on the school network.' : '');
+        ?>
+        <div class="panel-card glass-panel" id="network-access"
+             data-tour="network" data-tour-step="1" data-tour-title="Network Access"
+             data-tour-text="This card decides who can open the system: everyone, or only phones and computers connected to the school's local network (school Wi-Fi or LAN cable).">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2">
+                <h3 class="mb-0">Network Access</h3>
+                <button type="button" class="btn btn-sm btn-outline-light" data-tour-start="network">
+                    <i class="bi bi-signpost-2" aria-hidden="true"></i> Take the tour
+                </button>
+            </div>
+            <p class="text-muted small" data-tour="network" data-tour-step="5" data-tour-title="If someone gets locked out"
+               data-tour-text="Turning LAN-only mode OFF always works, from any device. If nobody can reach this page at all, the technical maintainer can switch it off on the server (setting LAN_ONLY_FORCE_OFF=1).">When LAN-only mode is on, the whole system, including the public website, opens only on
                 devices connected to the school's local network (Wi-Fi or cable). Everyone else sees a
                 "school network only" page.</p>
             <?php if ($lanForceOff): ?>
@@ -467,24 +484,32 @@ render_header('System Settings', 'settings');
             <form method="post">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="network_access">
-                <div class="form-check form-switch mb-2">
+                <div class="form-check form-switch mb-2"
+                     data-tour="network" data-tour-step="3" data-tour-title="The switch"
+                     data-tour-text="<?= e($tourSwitch) ?>">
                     <input class="form-check-input" type="checkbox" role="switch" id="lan_only" name="lan_only"
                         <?= $lanOnlyOn ? 'checked' : '' ?>
                         <?= !$lanOnlyOn && !$fromLan ? 'disabled aria-describedby="lan_only_help"' : '' ?>>
                     <label class="form-check-label" for="lan_only">LAN-only mode is <strong><?= $lanOnlyOn ? 'ON' : 'OFF' ?></strong></label>
                 </div>
-                <p class="small mb-3" id="lan_only_help">
-                    Your address: <code><?= e(client_ip() ?? 'unknown') ?></code> —
+                <p class="small mb-3" id="lan_only_help"
+                   data-tour="network" data-tour-step="2" data-tour-title="Your address"
+                   data-tour-text="<?= e($tourAddress) ?>">
+                    Your address: <code><?= e($yourIp) ?></code> —
                     <?php if ($fromLan): ?>
                         on the school network.
                     <?php else: ?>
                         <strong>not</strong> on the school network<?= $lanOnlyOn ? '' : ', so you cannot turn LAN-only mode on from here (it would lock you out)' ?>.
                     <?php endif; ?>
                 </p>
-                <button type="submit" class="btn btn-primary btn-sm" <?= !$lanOnlyOn && !$fromLan ? 'disabled' : '' ?>>Save Network Access</button>
+                <span class="d-inline-block" data-tour="network" data-tour-step="4" data-tour-title="Save"
+                      data-tour-text="Flip the switch, then press Save. The change applies immediately for everyone, and it is recorded in the audit log with your name and address.">
+                    <button type="submit" class="btn btn-primary btn-sm" <?= !$lanOnlyOn && !$fromLan ? 'disabled' : '' ?>>Save Network Access</button>
+                </span>
             </form>
         </div>
     </div>
 </div>
+<script src="<?= e(url('/assets/js/tour.js')) ?>" defer></script>
 <?php
 render_footer();
