@@ -92,6 +92,20 @@ edit `DB_PORT` in `tools/dev-up.php` to e.g. 5434.
 
 ## Database maintenance
 
+- **Backup / restore** live in `includes/backup.php` (used by
+  `modules/admin/backup.php` and `restore.php`). Dumps are data only,
+  format 2: one `TRUNCATE ... RESTART IDENTITY` over all tables,
+  INSERTs in foreign-key order, `setval()` for identity columns,
+  schema-qualified names, no `BEGIN`/`COMMIT` in the file. The app
+  restores in one transaction after saving a safety backup; it refuses
+  format-1 files (pre-2026-12, alphabetical `TRUNCATE ... CASCADE`,
+  which destroyed child rows), other schemas and files containing
+  transaction control. `app_sessions` is never dumped or restored.
+  Manual restore of a format-2 file:
+  `psql --single-transaction -v ON_ERROR_STOP=1 -f FILE`.
+  If you add a table, nothing to change: the table list and order come
+  from the catalog.
+
 - **Audit retention** — `trac_jhs_sarms.purge_old_audit_logs()` deletes
   `audit_logs` rows older than `app_settings.audit_retention_days`
   (default 1825 = 5 years). Invoke manually from `psql`, via cron, or
@@ -137,10 +151,10 @@ edit `DB_PORT` in `tools/dev-up.php` to e.g. 5434.
 
 ## Known live issues (carryover from 2026-09-05 audit)
 
-- `modules/admin/backup.php` exposes PHP warnings to HTML on live
-  (scandir on `/backups/` returns permission denied). Local dev with
-  `php -S` does NOT enforce `.htaccess`, so the equivalent local path
-  may also leak. Fix in `config/app.php` defensively.
+- ~~`modules/admin/backup.php` exposes PHP warnings on live~~ —
+  resolved 2026-12: the page no longer touches the local `backups/`
+  directory (it used `filesize()` on a path that never held the files);
+  everything goes through `includes/storage.php`.
 - ~~`modules/admin/download_backup.php` returns 404 on live~~ —
   resolved: on 2026-12-06 it answered 302 (redirect to sign-in) on live,
   so the file is deployed. The signed-in download itself is not yet
