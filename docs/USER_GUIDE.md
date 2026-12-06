@@ -770,17 +770,19 @@ Registrar only: **Administration → Backup** and **Restore**.
 ### 21.1 Create backup — VERIFIED WORKING
 
 **Backup → Export Database** writes a logical dump
-(`TRUNCATE` + `INSERT` statements, no DDL) to the server's `backups/`
-directory and flashes **"Database backup created:
-trac_jhs_backup_YYYY-MM-DD_HHMMSS.sql"** (verified — file appeared on
-disk, 12–16 KB on the test data). The action is audit-logged.
+(`TRUNCATE` + `INSERT` statements, no DDL) to backup storage and
+flashes **"Database backup created:
+trac_jhs_backup_YYYY-MM-DD_HHMMSS.sql"**. The action is audit-logged.
+Backup storage is Supabase Storage on the live service and the local
+`uploads/backups/` folder on a LAN/dev install.
 
-Note: despite the page copy mentioning a "downloadable SQL file", the
-button writes the file **server-side**; it does not trigger a browser
-download. `download_backup.php` exists for retrieval, but on the live
-Render deployment it has been observed returning 404 (AGENTS.md known
-issue) — treat backup download as **NOT VERIFIED** and retrieve files
-from the server's `backups/` directory directly.
+Note: the button saves the file **server-side**; it does not start a
+browser download. Each backup in the **Available Backups** list has a
+**Download** button that saves the `.sql` file to your computer
+(verified on a local install). The **Size** column currently shows
+0.00 KB for every file; the downloaded file is complete. Download on the
+live service has not been re-verified since the move to Supabase
+Storage.
 
 ### 21.2 Restore — KNOWN BROKEN (data-destroying)
 
@@ -788,9 +790,17 @@ from the server's `backups/` directory directly.
 (verified — listing works), and each row has a **Restore** button behind
 a confirmation dialog.
 
-**Do not use Restore in its current state.** Runtime verification showed
-that executing a restore **destroys the current data and fails to
-restore the backup**, leaving the database truncated:
+**Do not use Restore in its current state.**
+
+Current behavior (re-checked 2026-12-06): pressing **Restore** shows
+**"Backup file does not exist."** and changes nothing, because the page
+looks for backups in a different place from where they are saved.
+
+The underlying defect is still present. When the restore does run on a
+backup file, it **destroys the current data and fails to restore the
+backup**, leaving the database truncated (reproduced again on
+2026-12-06 on a test copy: every student, enrollment and academic
+record was removed):
 
 - What the user sees: flash **"Restore failed: There is no active
   transaction."**
@@ -1104,7 +1114,7 @@ no active transaction" and left the database truncated.**
 | Notifications (desktop) | all | VERIFIED WORKING | bell + links | — |
 | Notifications (touch) | all | NOT VERIFIED | inconsistent under emulation | possible tap issue |
 | Backup create | reg | VERIFIED WORKING | file on disk + flash | server-side only |
-| Backup download | reg | NOT VERIFIED | 404 on live (AGENTS.md) | use server files |
+| Backup download | reg | VERIFIED WORKING (local) | file downloads | live not re-verified; size column shows 0.00 KB |
 | Restore listing | reg | VERIFIED WORKING | files listed | — |
 | Restore execution | reg | KNOWN BROKEN | failed + data loss, reproduced | do not use |
 | Password change | all | VERIFIED WORKING | validation verified | success path code-verified |
