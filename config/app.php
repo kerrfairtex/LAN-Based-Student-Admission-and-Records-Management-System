@@ -60,12 +60,10 @@ date_default_timezone_set(APP_TIMEZONE);
 error_reporting(E_ALL);
 
 // .user.ini is honored by CGI/FastCGI/FPM SAPIs but IGNORED by mod_php
-// (Render) and by Vercel's PHP runtime. Set these here so they apply
-// universally across all deployment targets.
+// (Render). Set these here so they apply on every SAPI we run on.
 @ini_set('log_errors', '1');
-// On Vercel, php://stderr is not available; fall back to /dev/null
-// (errors are captured by the serverless platform's logging).
-// On Render, php://stderr goes to the log stream.
+// In production, php://stderr goes to Render's log stream; if /dev/stderr
+// cannot be opened, keep the SAPI's default error_log.
 $errorLog = (getenv('APP_ENV') ?: '') === 'production'
     ? (function_exists('fopen') && @fopen('/dev/stderr', 'w') !== false ? 'php://stderr' : ini_get('error_log'))
     : ini_get('error_log');
@@ -163,11 +161,10 @@ if (session_status() === PHP_SESSION_NONE) {
         ),
     ]);
 
-    // In production (Vercel), the filesystem is read-only, so we use
-    // PostgreSQL-backed sessions via session_handler.php. In local/dev
-    // (APP_ENV != production), fall back to PHP's native filesystem
-    // handler with the .sessions/ directory on the persistent disk
-    // (Render) or project dir (local).
+    // In production (Render), sessions are stored in PostgreSQL via
+    // session_handler.php so they survive container restarts and
+    // redeploys. In local/dev (APP_ENV != production), fall back to PHP's
+    // native filesystem handler with the project's .sessions/ directory.
     $appEnv = getenv('APP_ENV') ?: '';
     if ($appEnv === 'production') {
         // Load the DB-backed session handler and register it.
