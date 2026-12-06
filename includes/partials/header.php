@@ -89,9 +89,7 @@ $is_authed         = is_logged_in();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="<?= e($page_description) ?>">
     <title><?= e($page_title) ?> &middot; TRAC JHS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="<?= e(url('/assets/vendor/fonts/fonts.css')) ?>" rel="stylesheet">
     <link href="<?= e(url('/assets/css/tokens.css')) ?>" rel="stylesheet">
     <link href="<?= e(url('/assets/css/landing.css')) ?>" rel="stylesheet">
     <?php if (strpos($body_class, 'login-body') !== false): ?><link href="<?= e(url('/assets/css/login.css')) ?>" rel="stylesheet"><?php endif; ?>

@@ -16,6 +16,12 @@ file is the source of truth for environment-specific behavior.
   pooler port: 6543. Never mix these up.
 - **Public landing design source of truth:** `templates/landing.html`.
   Edit the template; do not duplicate the markup into `index.php`.
+- **No CDNs.** The app must work on a LAN with no internet: Bootstrap
+  5.3.3, Bootstrap Icons 1.11.3 and the Inter/Fraunces fonts are
+  vendored in `assets/vendor/` (sources, licenses and update steps in
+  `assets/vendor/README.md`). The CSP in `config/app.php` and
+  `.htaccess` allows only `'self'`, so a new external `<link>`/`<script>`
+  will be blocked by browsers; vendor it instead.
 
 ## Cursor Cloud / Termux / Linux dev setup
 

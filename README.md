@@ -81,6 +81,10 @@ schema (which is itself idempotent — every `CREATE` uses `IF NOT EXISTS`).
 The dev server binds to `0.0.0.0:8000` (all interfaces). Any device on
 the same network can sign in at the LAN URL printed at boot.
 
+**No internet needed.** Everything the pages load (Bootstrap, icons,
+fonts) is served from `assets/vendor/`, so the system keeps working on
+a school LAN that has no internet connection.
+
 For shared-internet access (e.g. registrar at home, encoder at a
 different branch), port-forward port 8000 on your router to the host.
 **There is no built-in TLS** — the system is for use on a trusted LAN.
