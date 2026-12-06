@@ -46,10 +46,6 @@ TRAC JHS SARMS is live.
   LAN      : http://192.168.x.x:8000/        ← any device on your LAN
 ```
 
-(On sandboxed Termux/Android, the LAN line may show 127.0.0.1 because
-the environment has no netlink privileges. Run on a normal Linux
-server, macOS, or WSL to get a real LAN IP.)
-
 ### Seed accounts
 
 Two accounts are committed to `database/schema.sql` so a fresh clone is
