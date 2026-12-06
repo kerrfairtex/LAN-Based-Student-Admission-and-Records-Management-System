@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             // Download the SQL file from object storage (Supabase or local filesystem).
             $sql = storage_download($fullPath);
-            if ($sql === false || $sql === null || trim($sql) === '') {
+            if ($sql === null || trim($sql) === '') {
                 throw new RuntimeException('Backup file is empty or unreadable.');
             }
 

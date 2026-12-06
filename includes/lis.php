@@ -356,7 +356,7 @@ function lis_stream_csv(array $headers, array $rows, string $filename): void
 }
 
 /**
- * @return array{created:int,updated:int,skipped:int,errors:array<int,string>}
+ * @return array{action:'created'|'updated'|'skipped',error:?string}
  */
 function lis_import_row(array $data, int $defaultSchoolYearId, int $userId): array
 {
