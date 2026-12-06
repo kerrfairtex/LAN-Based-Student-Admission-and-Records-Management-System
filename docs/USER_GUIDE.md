@@ -263,11 +263,9 @@ The repository ships a production path used by the live deployment:
 Live instance: `https://trac-jhs-sarms.onrender.com` (branch `main`).
 
 **Status: IMPLEMENTED / CODE-VERIFIED.** The deployment artifacts exist
-and the live service runs, but the audit tested the local environment,
-not the Render deployment. AGENTS.md records two known live-only issues
-(PHP warnings visible on the backup page, and `download_backup.php`
-returning 404 on live due to deployed-commit drift) — treat live backup
-download as **NOT VERIFIED**.
+and the live service runs. The audit exercised the local environment;
+signed-in pages on the live service, including backup download, are
+**NOT VERIFIED** there.
 
 ---
 
