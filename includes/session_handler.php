@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 /**
- * PostgreSQL-backed session handler for Vercel deployment.
+ * PostgreSQL-backed session handler, used in production (APP_ENV=production).
  *
- * On Render, filesystem sessions live on the persistent disk via
- * session_save_path(APP_ROOT/.sessions). On Vercel, the filesystem is
- * read-only and ephemeral, so sessions must be stored in PostgreSQL.
+ * Local dev keeps filesystem sessions in APP_ROOT/.sessions. In production
+ * (Render) sessions live in PostgreSQL so they survive container restarts
+ * and redeploys.
  *
  * This handler implements SessionHandlerInterface, preserving all
  * existing session behavior: same session cookie name, same cookie
@@ -63,9 +63,8 @@ class PgSessionHandler implements SessionHandlerInterface
 
     public function close(): bool
     {
-        // PDO uses persistent connections via the singleton in db().
-        // On Vercel, each function invocation gets its own PDO instance
-        // and it's cleaned up when the function exits. Nothing to do here.
+        // The PDO connection is the request-wide singleton from db() and
+        // is released when the request ends. Nothing to do here.
         return true;
     }
 
@@ -174,7 +173,7 @@ class PgSessionHandler implements SessionHandlerInterface
 
 /**
  * Factory: returns a session handler appropriate for the current
- * environment. In production (Vercel), uses PostgreSQL. In local dev,
+ * environment. In production (Render), uses PostgreSQL. In local dev,
  * returns null (falls back to PHP's native filesystem handler).
  */
 function session_handler(): ?SessionHandlerInterface

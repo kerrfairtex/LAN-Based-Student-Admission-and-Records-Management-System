@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * Storage abstraction for file upload/backup operations.
  *
- * On Render, files are written to the local filesystem (uploads/, backups/).
- * On Vercel, the filesystem is read-only — files must go to Supabase Storage.
+ * In production (Render) files go to Supabase Storage, so backups survive
+ * redeploys. Locally they are written to the filesystem (uploads/, backups/).
  *
  * This abstraction lets the application code call storage_upload(),
  * storage_download(), storage_delete(), storage_exists(), storage_list()
@@ -122,7 +122,7 @@ class LocalStorageAdapter implements StorageAdapter
 }
 
 /**
- * Supabase Storage adapter (production/Vercel).
+ * Supabase Storage adapter (production).
  *
  * Uses the Supabase Storage REST API. The bucket name is configurable
  * via SUPABASE_STORAGE_BUCKET env var (default: 'sarms-backups').

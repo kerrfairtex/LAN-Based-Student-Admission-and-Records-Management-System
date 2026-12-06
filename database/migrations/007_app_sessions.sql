@@ -1,6 +1,5 @@
 -- Migration 007: Add app_sessions table for PostgreSQL-backed sessions.
--- Required when deploying to Vercel (read-only filesystem).
--- On Render, the app can still use filesystem sessions if preferred.
+-- Used in production (APP_ENV=production); local dev keeps filesystem sessions.
 
 CREATE TABLE IF NOT EXISTS trac_jhs_sarms.app_sessions (
     sess_id       VARCHAR(128) PRIMARY KEY,

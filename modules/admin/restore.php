@@ -10,7 +10,7 @@ require_registrar();
 
 $backupDir = __DIR__ . '/../../backups';
 
-// List backups from storage (Supabase on Vercel, local filesystem on Render/dev).
+// List backups from storage (Supabase in production, local filesystem in dev).
 $allFiles = storage_list('backups/');
 $backupFiles = array_values(array_filter($allFiles, static fn (string $file): bool => str_ends_with($file, '.sql')));
 rsort($backupFiles);

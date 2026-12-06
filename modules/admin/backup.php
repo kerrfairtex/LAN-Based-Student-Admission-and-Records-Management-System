@@ -8,15 +8,15 @@ require_once __DIR__ . '/../../includes/storage.php';
 
 require_registrar();
 
-// Backup directory (used by local filesystem adapter on Render/dev).
-// On Vercel, backups are stored in Supabase Storage; the local path
+// Backup directory (used by the local filesystem adapter in dev).
+// In production, backups are stored in Supabase Storage; the local path
 // is irrelevant but harmless to define.
 $backupDir = __DIR__ . '/../../backups';
 ensure_dir($backupDir);
 
 // List existing backups from storage (Supabase or local filesystem).
-// On Render, these were in backups/ on the persistent disk; on Vercel,
-// they are in the Supabase Storage 'backups/' prefix.
+// In production they are in the Supabase Storage 'backups/' prefix;
+// in dev, in backups/ on the local filesystem.
 $allFiles = storage_list('backups/');
 $existingBackups = array_values(array_filter($allFiles, static fn (string $file): bool => str_ends_with($file, '.sql')));
 // Sort by filename descending (newest first — filenames include timestamp).
@@ -121,9 +121,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $dump .= "COMMIT;\n";
 
-    // Write to object storage (Supabase on Vercel, local filesystem on Render/dev).
+    // Write to storage (Supabase in production, local filesystem in dev).
     // The full SQL dump is generated in memory then uploaded — never written
-    // to the local filesystem in production (Vercel filesystem is read-only).
+    // to the local filesystem in production.
     try {
         storage_upload('backups/' . $filename, $dump, 'application/sql');
     } catch (Throwable $e) {
