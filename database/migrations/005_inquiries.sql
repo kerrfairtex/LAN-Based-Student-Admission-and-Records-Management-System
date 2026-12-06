@@ -44,6 +44,9 @@ CREATE INDEX IF NOT EXISTS idx_inquiries_created
 -- Re-use the project's standard updated_at trigger function (created in
 -- schema.sql). If this migration is applied to a DB that pre-dates the
 -- function, recreate it locally first.
+-- Drop first so the migration stays re-runnable (dev-up.php re-applies
+-- every migration on each start, and schema.sql already creates it).
+DROP TRIGGER IF EXISTS trg_inquiries_updated_at ON trac_jhs_sarms.inquiries;
 CREATE TRIGGER trg_inquiries_updated_at
-    BEFORE UPDATE ON inquiries
+    BEFORE UPDATE ON trac_jhs_sarms.inquiries
     FOR EACH ROW EXECUTE FUNCTION trac_jhs_sarms.trigger_set_updated_at();

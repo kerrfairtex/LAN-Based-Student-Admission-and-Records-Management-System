@@ -256,13 +256,12 @@ function detect_lan_ip(): ?string
 
     foreach ($candidates as $ip) {
         $ip = trim($ip);
+        // Want a private address (10.x, 172.16-31.x, 192.168.x): that is
+        // what a peer on the school network can reach. Loopback and
+        // link-local are "reserved", not private, so they are skipped.
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)
-            && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            // The "NO_PRIV_RANGE | NO_RES_RANGE" flags REJECT private IPs
-            // (192.168.x, 10.x, 172.16-31.x). For a LAN URL we WANT the
-            // private IP — those are the ones a peer on the school network
-            // can actually reach. The flags above are a mistake; do the
-            // inverse check instead.
+            && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE)
+            && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE)) {
             return $ip;
         }
     }
@@ -366,7 +365,9 @@ out('[3/7] starting PostgreSQL on port ' . DB_PORT);
 exec(escapeshellarg($pgIsReady) . ' -h 127.0.0.1 -p ' . DB_PORT . ' -q', $o, $rc);
 if ($rc === 0) {
     $owner = foreign_pg_owner(DB_PORT);
-    if ($owner === DATA_DIR) {
+    // Compare resolved paths: DATA_DIR is "tools/../.pgdata" while the
+    // running server reports the normalized ".pgdata" path.
+    if ($owner !== null && realpath($owner) !== false && realpath($owner) === realpath(DATA_DIR)) {
         out('       embedded cluster from a prior run is still up on 5433 — reusing it.');
     } else {
         err('FATAL: 127.0.0.1:' . DB_PORT . ' is already held by a different Postgres.');
@@ -482,6 +483,7 @@ if ($migrations === []) {
         $migName = basename($migPath);
         $cmd     = $envPrefix . ' php ' . escapeshellarg(PROJECT_ROOT . '/tools/import_schema.php') .
                    ' ' . escapeshellarg($migPath);
+        $migOut = [];
         exec($cmd . ' 2>&1', $migOut, $migRc);
         if ($migRc !== 0) {
             err("FATAL: migration {$migName} failed.");
