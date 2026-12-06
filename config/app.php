@@ -189,6 +189,11 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/database.php';
 require_once APP_ROOT . '/includes/functions.php';
+require_once APP_ROOT . '/includes/network_access.php';
+
+// Admin → Settings → "LAN only": refuse requests from outside the local
+// network. Runs before any page logic, including the public site.
+enforce_lan_only_mode();
 
 /**
  * Global PDOException → graceful-error conversion.

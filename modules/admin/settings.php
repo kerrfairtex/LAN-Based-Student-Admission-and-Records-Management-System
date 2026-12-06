@@ -239,6 +239,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/modules/admin/settings.php');
     }
 
+    if ($action === 'network_access') {
+        $enable = isset($_POST['lan_only']);
+        $wasOn = lan_only_setting_on();
+
+        if ($enable && !request_is_from_lan()) {
+            // Turning it on from outside the LAN would lock this session out.
+            flash('danger', 'LAN-only mode was not turned on: you are not connected through the school network, so it would lock you out. Turn it on from a computer on the school LAN.');
+        } elseif ($enable !== $wasOn) {
+            set_app_setting(LAN_ONLY_SETTING, $enable ? '1' : '0');
+            audit_log('update', 'app_settings', null, 'LAN-only mode turned ' . ($enable ? 'ON' : 'OFF') . ' from ' . (client_ip() ?? 'unknown'));
+            flash('success', $enable
+                ? 'LAN-only mode is ON. The system now opens only on the school network.'
+                : 'LAN-only mode is OFF. The system can be opened from any network it is reachable on.');
+        } else {
+            flash('info', 'LAN-only mode is already ' . ($enable ? 'ON' : 'OFF') . '.');
+        }
+        redirect('/modules/admin/settings.php');
+    }
+
     flash('danger', 'Unknown action.');
     redirect('/modules/admin/settings.php');
 }
@@ -252,6 +271,10 @@ $sections = db()->query(
      ORDER BY g.id, s.name'
 )->fetchAll();
 $gradeLevels = fetch_grade_levels();
+
+$lanOnlyOn = lan_only_setting_on();
+$lanForceOff = lan_only_force_off();
+$fromLan = request_is_from_lan();
 
 $editYearId = (int) ($_GET['edit_year'] ?? 0);
 $editYear = null;
@@ -428,6 +451,37 @@ render_header('System Settings', 'settings');
                            value="<?= e(lis_division()) ?>" required>
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm">Save LIS Settings</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel-card glass-panel" id="network-access">
+            <h3>Network Access</h3>
+            <p class="text-muted small">When LAN-only mode is on, the whole system, including the public website, opens only on
+                devices connected to the school's local network (Wi-Fi or cable). Everyone else sees a
+                "school network only" page.</p>
+            <?php if ($lanForceOff): ?>
+                <div class="alert alert-warning small py-2">The server has <code>LAN_ONLY_FORCE_OFF</code> set, so LAN-only mode
+                    is not enforced right now, whatever this switch says.</div>
+            <?php endif; ?>
+            <form method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="network_access">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" role="switch" id="lan_only" name="lan_only"
+                        <?= $lanOnlyOn ? 'checked' : '' ?>
+                        <?= !$lanOnlyOn && !$fromLan ? 'disabled aria-describedby="lan_only_help"' : '' ?>>
+                    <label class="form-check-label" for="lan_only">LAN-only mode is <strong><?= $lanOnlyOn ? 'ON' : 'OFF' ?></strong></label>
+                </div>
+                <p class="small mb-3" id="lan_only_help">
+                    Your address: <code><?= e(client_ip() ?? 'unknown') ?></code> —
+                    <?php if ($fromLan): ?>
+                        on the school network.
+                    <?php else: ?>
+                        <strong>not</strong> on the school network<?= $lanOnlyOn ? '' : ', so you cannot turn LAN-only mode on from here (it would lock you out)' ?>.
+                    <?php endif; ?>
+                </p>
+                <button type="submit" class="btn btn-primary btn-sm" <?= !$lanOnlyOn && !$fromLan ? 'disabled' : '' ?>>Save Network Access</button>
             </form>
         </div>
     </div>

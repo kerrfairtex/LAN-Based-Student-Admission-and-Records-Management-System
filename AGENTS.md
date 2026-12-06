@@ -120,6 +120,17 @@ edit `DB_PORT` in `tools/dev-up.php` to e.g. 5434.
 - Inline `confirm()` messages that include user data must be built with
   `json_encode(..., JSON_HEX_*)` then `e()` — `e()` alone is not safe
   inside a JS string in an HTML attribute.
+- **LAN-only mode** (`includes/network_access.php`, toggled in Admin →
+  Settings, stored as `app_settings.lan_only_mode`): `config/app.php`
+  calls `enforce_lan_only_mode()` on every request. A request counts as
+  LAN only if `REMOTE_ADDR` **and every address in the forwarding
+  headers** (X-Forwarded-For, X-Real-IP, CF-Connecting-IP,
+  True-Client-IP, Forwarded) are private — clients can add fake entries
+  but not remove the one a proxy appends. A reverse proxy that does not
+  append X-Forwarded-For would make every request look like LAN.
+  Exempt: CLI and `/healthcheck.php`. Turning it ON is refused unless
+  the registrar's own request is from the LAN. Emergency off:
+  `LAN_ONLY_FORCE_OFF=1` env var. No schema change (missing row = off).
 - See `.htaccess` for path-deny and security-header rules. The
   PHP-built-in dev server ignores `.htaccess`; live's Apache enforces
   them.
