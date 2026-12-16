@@ -6,12 +6,9 @@ declare(strict_types=1);
  * Shared public-site footer.
  * Loaded by every page that renders the TRAC JHS public shell.
  *
- * Caller may set $page_inquiry_success / $page_inquiry_error
- * (booleans) to surface inquiry-form feedback inside the foot-form.
- *
  * Caller may set $minimal_footer (bool, default false): when true,
- * the "Visit or reach the registrar" + inquiry form block is omitted.
- * Used by auth/login.php where the full contact + inquiry form is
+ * the "Visit or reach the registrar" block is omitted.
+ * Used by auth/login.php where the full contact block is
  * redundant and forces a 600-800px scroll past the login card on mobile.
  * The legal links + copyright + attribution are still rendered.
  */
@@ -49,36 +46,6 @@ $minimal_footer = $minimal_footer ?? false;
             </div>
         </div>
 
-        <form class="foot-form" method="post" action="<?= e(url('/index.php')) ?>#contact" data-inquiry-form>
-            <?= csrf_field() ?>
-
-            <?php if (!empty($page_inquiry_success)): ?>
-                <div class="form-flash form-flash--success" role="status">
-                    Your inquiry has been received. The registrar's office will follow up by email.
-                </div>
-            <?php elseif (!empty($page_inquiry_error)): ?>
-                <div class="form-flash form-flash--danger" role="alert">
-                    <?= e($page_inquiry_error) ?>
-                </div>
-            <?php endif; ?>
-
-            <label for="inq-name">Full name of applicant</label>
-            <input id="inq-name" name="inquiry_name" type="text" autocomplete="name" required placeholder="Juan Dela Cruz" value="<?= e($_POST['inquiry_name'] ?? '') ?>">
-
-            <label for="inq-grade">Applying for grade</label>
-            <select id="inq-grade" name="inquiry_grade" required>
-                <?php foreach (['Grade 7','Grade 8','Grade 9','Grade 10'] as $g): ?>
-                    <option<?= (($_POST['inquiry_grade'] ?? '') === $g) ? ' selected' : '' ?>><?= e($g) ?></option>
-                <?php endforeach; ?>
-            </select>
-
-            <label for="inq-contact">Contact number</label>
-            <input id="inq-contact" name="inquiry_contact" type="text" autocomplete="tel" required placeholder="09xx xxx xxxx" value="<?= e($_POST['inquiry_contact'] ?? '') ?>">
-
-            <button class="btn-primary" type="submit" name="inquiry_submit" value="1" style="display:block;width:100%;text-align:center;border:0;cursor:pointer;">
-                Send inquiry
-            </button>
-        </form>
     </div>
 <?php endif; ?>
 

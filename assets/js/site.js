@@ -103,34 +103,6 @@
     }
 
     /* =====================================================================
-     * 2. Inquiry form: spinner overlay + disabled button while in flight
-     * ===================================================================== */
-    var forms = document.querySelectorAll('[data-inquiry-form]');
-    forms.forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            // HTML5 validation: prevent submit if required fields empty
-            if (!form.checkValidity()) {
-                e.preventDefault();
-                form.reportValidity();
-                return;
-            }
-
-            var submit = form.querySelector('button[type="submit"]');
-            if (submit && !submit.disabled) {
-                submit.disabled = true;
-                form.setAttribute('data-state', 'sending');
-                // Safety net: re-enable after 8s in case the server stalls
-                setTimeout(function () {
-                    if (form.getAttribute('data-state') === 'sending') {
-                        submit.disabled = false;
-                        form.removeAttribute('data-state');
-                    }
-                }, 8000);
-            }
-        });
-    });
-
-    /* =====================================================================
      * 2b. Login form: same lock + label swap (no spinner overlay; just disable)
      * ===================================================================== */
     var loginForms = document.querySelectorAll('[data-login-form]');

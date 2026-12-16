@@ -34,7 +34,6 @@ function render_header(string $title, string $active = ''): void
                 ['label' => 'Admissions',    'href' => '/modules/admission/index.php',   'active' => $active === 'admission',    'icon' => 'bi-person-plus'],
                 ['label' => 'Students',      'href' => '/modules/records/index.php',     'active' => $active === 'records',      'icon' => 'bi-people'],
                 ['label' => 'Enrollments',   'href' => '/modules/enrollment/index.php',  'active' => $active === 'enrollment',   'icon' => 'bi-person-check'],
-                ['label' => 'Records',       'href' => '/modules/records/academic.php',  'active' => $active === 'academic',     'icon' => 'bi-journal'],
             ],
         ],
         [
@@ -54,7 +53,6 @@ function render_header(string $title, string $active = ''): void
                 ['label' => 'Users',  'href' => '/modules/admin/users.php',     'active' => $active === 'users',     'icon' => 'bi-person-gear'],
                 ['label' => 'Settings','href' => '/modules/admin/settings.php',  'active' => $active === 'settings',  'icon' => 'bi-gear'],
                 ['label' => 'Year-End Promotion', 'href' => '/modules/enrollment/promote.php', 'active' => $active === 'promote', 'icon' => 'bi-arrow-up-circle'],
-                ['label' => 'Inquiries', 'href' => '/modules/admin/inquiries.php', 'active' => $active === 'inquiries', 'icon' => 'bi-inbox'],
                 ['label' => 'Audit',   'href' => '/modules/admin/audit.php',     'active' => $active === 'audit',     'icon' => 'bi-journal-text'],
                 ['label' => 'LIS',     'href' => '/modules/admin/lis.php',       'active' => $active === 'lis',       'icon' => 'bi-file-earmark-spreadsheet'],
                 ['label' => 'Backup',  'href' => '/modules/admin/backup.php',    'active' => $active === 'backup',    'icon' => 'bi-hdd-network'],

@@ -194,8 +194,8 @@ CSV columns align with the SF1 School Register and Enhanced BEEF fields
 ## Public landing design
 
 The landing page (`index.php`) renders `templates/landing.html` as a
-string, applying 5 surgical modifications (CSRF field on the inquiry
-form, button attrs, repointed Staff Sign In links). The template is
+string, applying 2 surgical modifications (repointed Staff Sign In
+links) plus a one-shot flash banner. The template is
 the design source of truth — if you change the landing's look, edit
 the template, not the PHP.
 

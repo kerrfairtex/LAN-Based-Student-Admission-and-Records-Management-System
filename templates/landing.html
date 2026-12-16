@@ -197,7 +197,7 @@
 
   /* ---------- Contact / footer ---------- */
   footer{background:var(--green-950);border-top:1px solid var(--line);}
-  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:80px 0 56px;}
+  .contact-grid{display:grid;grid-template-columns:1fr;gap:56px;padding:80px 0 56px;}
   .contact-grid h2{font-size:clamp(24px,3vw,32px);color:var(--cream-100);margin-bottom:16px;}
   .contact-grid p{font-size:15px;line-height:1.65;color:var(--cream-200);opacity:0.8;max-width:44ch;}
   .contact-list{margin-top:28px;display:flex;flex-direction:column;gap:16px;}
@@ -364,7 +364,7 @@
         <h1>Student Admission and Records Management</h1>
         <p class="lede">A system for managing student applications, admission records, enrollment information, and student records through the school's local area network.</p>
         <div class="hero-ctas">
-          <a class="btn-primary" href="#admissions">Admission Inquiry</a>
+          <a class="btn-primary" href="#admissions">How to Apply</a>
           <a class="btn-ghost" href="#about">System Overview</a>
         </div>
         <div class="hero-meta">
@@ -460,7 +460,7 @@
         <span class="section-head kicker" style="display:block;margin-bottom:12px;">Admissions</span>
         <h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:36px;">How to apply</h2>
         <div class="timeline">
-          <div class="step"><div class="step-dot">1</div><div><h3>Applicant Registration</h3><p>Provide the applicant's basic information and contact details to the registrar's office, or submit them through the inquiry form at the bottom of this page.</p></div></div>
+          <div class="step"><div class="step-dot">1</div><div><h3>Applicant Registration</h3><p>Provide the applicant's basic information and contact details to the registrar's office.</p></div></div>
           <div class="step"><div class="step-dot">2</div><div><h3>Submit Requirements</h3><p>Submit the required admission and supporting documents to the registrar's office on campus.</p></div></div>
           <div class="step"><div class="step-dot">3</div><div><h3>Admission Review</h3><p>The registrar reviews the submitted information and requirements, and records the admission decision in the system.</p></div></div>
           <div class="step"><div class="step-dot">4</div><div><h3>Enrollment</h3><p>Once admission is confirmed, the student is registered and enrollment information is recorded in the system.</p></div></div>
@@ -488,7 +488,7 @@
       <div>
         <span class="section-head kicker">Frequently asked</span>
         <h2>Questions about admission &amp; records</h2>
-        <p>Quick answers to the things families and students most often ask the registrar's office. If you have a question that isn't here, the inquiry form below is the fastest way to reach us.</p>
+        <p>Quick answers to the things families and students most often ask the registrar's office. If you have a question that isn't here, contact the registrar's office using the details below.</p>
       </div>
       <ul class="faq-list">
         <li class="faq-item">
@@ -498,7 +498,7 @@
               <span class="faq-chev" aria-hidden="true"></span>
             </summary>
             <div class="faq-body">
-              <p>The registrar's office begins accepting admission inquiries for the next school year shortly after the current school year ends. Submitting the inquiry form below is the first step; the registrar will follow up with the actual schedule and required documents.</p>
+              <p>The registrar's office begins accepting admissions for the next school year shortly after the current school year ends. Contact or visit the registrar's office for the actual schedule and required documents.</p>
             </div>
           </details>
         </li>
@@ -616,24 +616,6 @@
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg> <span>registrar@tracjhs.edu.ph</span> <span style="opacity:0.65;">(placeholder email, to be confirmed)</span></div>
       </div>
     </div>
-    <form class="foot-form" method="post" action="/index.php#contact" data-inquiry-form>
-      <label for="fname">Applicant's full name</label>
-      <input id="fname" name="inquiry_name" type="text" autocomplete="name" required placeholder="Juan Dela Cruz">
-      <label for="fgrade">Grade level applying for</label>
-      <select id="fgrade" name="inquiry_grade" required>
-        <option value="">Select grade…</option>
-        <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option>
-      </select>
-      <label for="fcontact">Contact number</label>
-      <input id="fcontact" name="inquiry_contact" type="tel" autocomplete="tel" required placeholder="09xx xxx xxxx">
-      <div class="foot-form__submit">
-        <button class="btn-primary" type="submit" name="inquiry_submit" value="1" style="display:flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:inherit;color:inherit;width:100%;">
-          <span class="foot-form__spinner" aria-hidden="true"></span>
-          <span class="foot-form__label">Send Admission Inquiry</span>
-          <span class="foot-form__sending" aria-hidden="true">Sending…</span>
-        </button>
-      </div>
-    </form>
   </div>
   <div class="wrap foot-bottom">
     <span>TRAC JHS Student Admission and Records Management System &middot; © 2026 TRAC Junior High School.</span>

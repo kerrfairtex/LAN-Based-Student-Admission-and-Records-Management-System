@@ -67,7 +67,7 @@ documented here are deterministic.
 TRAC JHS SARMS is a browser-based records system for the school registrar
 and data encoders. It runs on the school's local network (LAN). It is
 **not** a public-facing admission portal — members of the public see a
-landing page and an inquiry form only.
+landing page and a few information pages only.
 
 Core modules:
 
@@ -89,7 +89,7 @@ Core modules:
 
 **Currently broken workflows** (see the sections flagged KNOWN BROKEN):
 
-> Public inquiry submission · Section assignment · Transfer creation and
+> Section assignment · Transfer creation and
 > status updates · Add School Year · Add Section · Report printing
 
 ---
@@ -208,7 +208,7 @@ README. Do not leave them unchanged on any shared installation.
 `schema.sql` already includes everything from migrations 004–007 (the
 `inquiries` and `app_sessions` tables, nullable `audit_logs.user_id`,
 and the audit-retention function and setting). A fresh install needs
-no migrations. (The inquiry form has a separate defect — see 23.)
+no migrations. (The public inquiry form has since been removed — see 23.)
 
 Migrations `002_phase2.sql` and `003_lis_csv.sql` are MySQL-flavored
 upgrades for old installs; **do not run them on a fresh Postgres
@@ -436,8 +436,8 @@ are marked "(registrar only)". Not exercised in the audit.
 **VERIFIED WORKING — with a form-validation caveat.**
 
 - **Who:** registrar (encoder reachability not separately tested).
-- **Navigation:** **Dashboard → Records** (`/modules/records/academic.php`)
-  or from a student's view page.
+- **Navigation:** **Students** → open a student → **Add / Update Record**
+  (`/modules/records/academic.php`).
 
 Fields: School Year* (defaults to active year), Grade Level*
 (defaults to "Select grade"), General Average (0–100, numeric),
@@ -854,32 +854,18 @@ path was not run in the audit to avoid invalidating the test account).
 
 ## 23. Public Pages
 
-**VERIFIED WORKING (content) · inquiry submission KNOWN BROKEN**
+**VERIFIED WORKING**
 
 Public pages (no login): landing `/`, `/about.php`, `/privacy.php`,
 `/terms.php`, `/contact.php`, and `/auth/login.php`. All render with the
 public shell; all 18 in-page anchor links on the landing page resolve
 (verified).
 
-### Public inquiry form — KNOWN BROKEN
+### Admission inquiries
 
-The landing page's **Send Admission Inquiry** form (name, grade,
-contact number):
-
-- Client-side validation works: empty fields are blocked with native
-  browser validation; invalid contact formats show an error message.
-- **Submission does not work.** The button enters a "Sending…" state,
-  but the inquiry is never saved. Cause (verified at the network
-  level): the page script disables the submit button while the browser
-  is serializing the form; disabled controls are excluded from the
-  POST, so the server-side gate never fires. The database row count
-  does not increase.
-
-**What a visitor experiences:** the button shows "Sending…", then
-returns to normal. No success or error message appears. Nothing is
-saved. **Requires a software fix.** Until fixed, do not advertise the
-online inquiry form; accept inquiries in person, by phone, or by email
-(the contact page lists the registrar's email).
+There is no online inquiry form. Families ask about admission in
+person at the registrar's office, by phone, or by email (the contact
+page lists the registrar's email).
 
 ---
 
@@ -1017,7 +1003,7 @@ Each journey below was executed in a live browser at revision
 ### Journey 1 — Public Visitor
 Landing → about/privacy/terms/contact → Staff Sign In.
 **Result:** all pages render, all anchors resolve, login reachable.
-**Status: VERIFIED.** Limitation: inquiry form does not submit (23).
+**Status: VERIFIED.**
 
 ### Journey 2 — Registrar Admission Lifecycle
 Create admission → Approve & Enroll → student record → SF10 grades →
@@ -1088,7 +1074,6 @@ safety backup first, and could be undone by restoring that file.
 | Feature | Role | Status | Evidence | Limitation |
 |---|---|---|---|---|
 | Landing page + anchors | public | VERIFIED WORKING | browser audit | — |
-| Public inquiry submit | public | KNOWN BROKEN | POST payload captured; DB unchanged | needs JS/form fix |
 | Login / logout | all | VERIFIED WORKING | browser audit | — |
 | Login error + throttle | all | VERIFIED WORKING | wrong-password test; code | — |
 | Dashboard stats | all | VERIFIED WORKING | matched DB truth | count-up animation |
@@ -1155,7 +1140,6 @@ safety backup first, and could be undone by restoring that file.
 | "Only the School Registrar can perform this action." | Encoder accessing a registrar page | Expected behavior — ask the registrar |
 | Wrong data under a school year | Active school year not set as expected | Switch it in the top-bar dropdown (registrar) — note you land on the Dashboard |
 | "SF10 grades saved" but report empty | Viewing report for a different year/grade than the one edited | Re-check the year and grade selectors on both pages |
-| Inquiry form "Sending…" then nothing | Known inquiry defect | Do not use the form; record inquiries manually until fixed |
 
 ---
 
@@ -1172,15 +1156,13 @@ reports, LIS round-trip, audit logging, and encoder access control.
 **Currently known operational blockers (all require software fixes —
 no user workaround exists):**
 
-1. **Public inquiry submission** — form never reaches the server gate
-   (23).
-2. **Section assignment** — CSRF field missing; save always rejected
+1. **Section assignment** — CSRF field missing; save always rejected
    (12.2).
-3. **Transfer operations** — creation and all status updates rejected
+2. **Transfer operations** — creation and all status updates rejected
    (13.2, 13.3).
-4. **Add school year** — rejected (17.2).
-5. **Add section** — rejected (17.3).
-6. **Print output** — reports print with the application shell (15.3).
+3. **Add school year** — rejected (17.2).
+4. **Add section** — rejected (17.3).
+5. **Print output** — reports print with the application shell (15.3).
 
 **Cosmetic/UX defects (functional but degraded):** invisible status
 badges (13.1), silent academic-form validation (10), year-switcher
