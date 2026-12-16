@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $referrer = $_SERVER['HTTP_REFERER'] ?? '/modules/admin/inquiries.php';
 // If coming from the list page, preserve filter params
-parse_str(parse_url($referrer, PHP_URL_QUERY), $refParams);
+parse_str((string) parse_url($referrer, PHP_URL_QUERY), $refParams);
 $validFilterKeys = ['q', 'status', 'grade', 'page'];
 $filterParams = [];
 foreach ($validFilterKeys as $key) {

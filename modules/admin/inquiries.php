@@ -41,14 +41,10 @@ $where = [];
 $params = [];
 
 if ($search !== '') {
-    // PostgreSQL ILIKE with safe escaping of user input.
-    $escaped = str_replace(
-        ['%', '_', '\\'],
-        ['\\\\\\\\%', '\\\\\\\\%', '\\\\\\\\\\\\\\\\'],
-        $search
-    );
-    $like = '%' . $escaped . '%';
-    $where[] = '(full_name ILIKE :q OR contact_number ILIKE :q)';
+    // ILIKE for Postgres case-insensitive search. Pattern escaped so '%' and '_'
+    // in the user query aren't treated as wildcards (same as records/index.php).
+    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+    $where[] = '(full_name ILIKE :q ESCAPE \'\\\' OR contact_number ILIKE :q ESCAPE \'\\\')';
     $params['q'] = $like;
 }
 
@@ -252,7 +248,7 @@ render_header('Inquiries', 'inquiries');
     <?php endif; ?>
 
     <p class="text-muted small mt-3">
-        Showing <?= count($inquiries) ?> of <?= $total ?> inquiry<?= $total === 1 ? '' : 'es' ?>.
+        Showing <?= count($inquiries) ?> of <?= $total ?> <?= $total === 1 ? 'inquiry' : 'inquiries' ?>.
     </p>
 </div>
 

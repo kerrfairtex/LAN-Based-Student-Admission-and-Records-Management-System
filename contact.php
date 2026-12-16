@@ -4,63 +4,15 @@ declare(strict_types=1);
 
 /**
  * Contact — long-form contact page linked from the landing footer.
- * Uses the shared public-site header/footer shell (with the inquiry form).
+ * Uses the shared public-site header/footer shell.
  */
 
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/auth.php';
 
-$page_inquiry_success = false;
-$page_inquiry_error   = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['inquiry_submit'])) {
-    require_csrf();
-
-    $name    = trim((string) ($_POST['inquiry_name']    ?? ''));
-    $grade   = trim((string) ($_POST['inquiry_grade']   ?? ''));
-    $contact = trim((string) ($_POST['inquiry_contact'] ?? ''));
-
-    $allowedGrades = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
-
-    if ($name === '' || $grade === '' || $contact === '') {
-        $page_inquiry_error = 'Please fill in all fields before sending the inquiry.';
-    } elseif (!in_array($grade, $allowedGrades, true)) {
-        $page_inquiry_error = 'Invalid grade selection.';
-    } elseif (!preg_match('/^[0-9 +()-]{7,20}$/', $contact)) {
-        $page_inquiry_error = 'Please provide a valid contact number.';
-    } else {
-        // Persist the inquiry to the database, matching index.php behavior.
-        try {
-            $stmt = db()->prepare(
-                'INSERT INTO inquiries (full_name, grade, contact_number)
-                 VALUES (:full_name, :grade, :contact_number)
-                 RETURNING id'
-            );
-            $stmt->execute([
-                'full_name'      => $name,
-                'grade'          => $grade,
-                'contact_number' => $contact,
-            ]);
-            $inquiryId = (int) $stmt->fetchColumn();
-
-            if ($inquiryId <= 0) {
-                throw new RuntimeException('INSERT returned no id');
-            }
-
-            $page_inquiry_success = true;
-            $_POST = [];
-        } catch (Throwable $e) {
-            error_log('inquiry insert failed (contact.php): ' . $e->getMessage());
-            $page_inquiry_error = 'We could not save your inquiry right now. '
-                . 'Please try again in a moment, or contact the registrar\'s office directly '
-                . 'at registrar@tracjhs.edu.ph.';
-        }
-    }
-}
-
 $page_title        = 'Contact';
-$page_description  = 'How to reach the TRAC JHS registrar, including office hours, location, and inquiry form.';
+$page_description  = 'How to reach the TRAC JHS registrar, including office hours and location.';
 $active_nav        = 'contact';
 
 require __DIR__ . '/includes/site_header.php';
@@ -90,7 +42,7 @@ require __DIR__ . '/includes/site_header.php';
         </div>
 
         <p style="margin-top:36px;font-size:15.5px;line-height:1.7;color:var(--cream-200);opacity:0.88;max-width:60ch;">
-            Use the form at the bottom of this page (or the form on the landing page) to send a written inquiry. The registrar's office responds within two working days.
+            For admission questions, visit the registrar's office during office hours or send an email. The registrar's office responds within two working days.
         </p>
     </div>
 </section>
